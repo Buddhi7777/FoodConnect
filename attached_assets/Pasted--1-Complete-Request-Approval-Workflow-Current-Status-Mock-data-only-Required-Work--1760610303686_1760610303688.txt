@@ -1,0 +1,67 @@
+### 1. Complete Request/Approval Workflow ⏰ 
+**Current Status**: Mock data only  
+**Required Work**:
+- [ ] Create `requests.csv` with schema (id, donationId, receiverId, donorId, status, quantity, createdAt)
+- [ ] Implement POST `/api/requests` endpoint
+- [ ] Add GET `/api/requests` with filtering by user
+- [ ] Create PUT `/api/requests/:id/approve` endpoint
+- [ ] Create PUT `/api/requests/:id/reject` endpoint
+- [ ] Update donation status when request approved
+- [ ] Send notifications on status changes
+
+---
+### 2. Real Volunteer Assignment System ⏰
+**Current Status**: Mock tasks displayed  
+**Required Work**:
+- [ ] Create `assignments.csv` (id, requestId, volunteerId, status, pickupTime, deliveryTime)
+- [ ] Donor assigns volunteer to approved request
+- [ ] POST `/api/assignments` endpoint
+- [ ] Volunteer accepts/completes tasks (PUT endpoints)
+- [ ] Update request status when volunteer completes
+- [ ] Notify all parties on status changes 
+
+---
+### 3. Search and Filter Functionality ⏰
+**Current Status**: UI exists, no backend logic  
+**Required Work**:
+- [ ] Implement search by donation name/location
+- [ ] Filter by food type (checkbox/dropdown)
+- [ ] Filter by expiry date range
+- [ ] Sort options (newest, expiring soon, alphabetical)
+
+---
+### 4. Real Notification Backend ⏰
+**Current Status**: Auto-generated mock notifications every 30s  
+**Required Work**:
+- [ ] Create `notifications.csv` (id, userId, type, title, message, read, createdAt)
+- [ ] POST `/api/notifications` when events occur
+- [ ] GET `/api/notifications/:userId` endpoint
+- [ ] PUT `/api/notifications/:id/read` endpoint
+- [ ] DELETE `/api/notifications/:userId/clear-all` endpoint
+- [ ] Trigger notifications on:
+  - New request received (donor)
+  - Request approved/rejected (receiver)
+  - Volunteer assigned (volunteer)
+  - Delivery completed (all parties)
+---
+
+### 5. Request History & Tracking 📋
+**Features**:
+- [ ] View all past requests
+- [ ] Filter by status/date
+- [ ] Export request history
+- [ ] Success/failure analytics
+- [ ] Donor performance metrics
+---
+
+### 6. Enhanced Image Support 🖼️
+**Storage**: AWS S3 or Cloudinary  
+**Features**:
+- [ ] Upload donation images
+- [ ] Image deletion
+---
+
+### 7. Admin Feature Inventory Management 📦
+**Features**:
+- [ ] Track donation quantities in real-time
+- [ ] Expiry notifications (automated)
