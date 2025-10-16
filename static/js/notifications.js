@@ -42,6 +42,11 @@ document.addEventListener('DOMContentLoaded', function() {
     async function loadNotifications() {
         try {
             const response = await fetch('/notifications');
+            
+            if (!response.ok || response.redirected) {
+                return;
+            }
+            
             const notifications = await response.json();
             
             if (notifications.length === 0) {
