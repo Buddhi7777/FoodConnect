@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Receiver Dashboard - FoodConnect{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="bi bi-basket"></i> Available Donations
+        </h2>
+        <a href="{{ url_for('search') }}" class="btn btn-primary mb-3">
+            <i class="bi bi-search"></i> Advanced Search & Filter
+        </a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h4>My Requests</h4>
+    </div>
+    {% for req in my_requests %}
+    <div class="col-md-6 mb-2">
+        <div class="card">
+            <div class="card-body">
+                <h6>{{ req.donation.food_name }}</h6>
+                <small>
+                    Requested: {{ req.quantity_requested }}<br>
+                    Status: <span class="badge bg-{{ 'warning' if req.status == 'pending' else 'success' if req.status == 'approved' else 'danger' if req.status == 'rejected' else 'info' }}">
+                        {{ req.status.title() }}
+                    </span><br>
+                    Date: {{ req.created_at.strftime('%Y-%m-%d %H:%M') }}
+                </small>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info">No requests yet. Browse available donations below!</div>
+    </div>
+    {% endfor %}
+</div>
+
+<hr>
+
+<div class="row">
+    <div class="col-12">
+        <h4 class="mb-3">Browse Donations</h4>
+    </div>
+    {% for donation in donations[:6] %}
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            {% if donation.image_path %}
+            <img src="{{ url_for('static', filename=donation.image_path) }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+            {% else %}
+            <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 200px;">
+                <i class="bi bi-image" style="font-size: 3rem;"></i>
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ donation.food_name }}</h5>
+                <p class="card-text">
+                    <small class="text-muted">
+                        <i class="bi bi-tag"></i> {{ donation.food_type }}<br>
+                        <i class="bi bi-box"></i> {{ donation.quantity }}<br>
+                        <i class="bi bi-calendar-event"></i> Expires: {{ donation.expiry_date }}<br>
+                        <i class="bi bi-geo-alt"></i> {{ donation.location }}<br>
+                        <i class="bi bi-person"></i> Donor: {{ donation.donor.username }}
+                    </small>
+                </p>
+            </div>
+            <div class="card-footer">
+                <button class="btn btn-sm btn-success w-100" data-bs-toggle="modal" data-bs-target="#requestModal{{ donation.id }}">
+                    <i class="bi bi-hand-thumbs-up"></i> Request
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="requestModal{{ donation.id }}" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Request {{ donation.food_name }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="POST" action="{{ url_for('create_request', donation_id=donation.id) }}">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="quantity{{ donation.id }}" class="form-label">Quantity Needed</label>
+                            <input type="text" class="form-control" id="quantity{{ donation.id }}" name="quantity_requested" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="message{{ donation.id }}" class="form-label">Message (Optional)</label>
+                            <textarea class="form-control" id="message{{ donation.id }}" name="message" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success">Send Request</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-warning">No donations available at the moment. Check back later!</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Donor Dashboard - FoodConnect{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="bi bi-box-seam"></i> My Donations
+        </h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-box"></i> Total Donations</h5>
+                <h2>{{ donations|length }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-warning text-dark">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-clock-history"></i> Pending Requests</h5>
+                <h2>{{ pending_requests }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-plus-circle"></i> New Donation</h5>
+                <a href="{{ url_for('new_donation') }}" class="btn btn-light mt-2">
+                    <i class="bi bi-plus"></i> Create
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    {% for donation in donations %}
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            {% if donation.image_path %}
+            <img src="{{ url_for('static', filename=donation.image_path) }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+            {% else %}
+            <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 200px;">
+                <i class="bi bi-image" style="font-size: 3rem;"></i>
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ donation.food_name }}</h5>
+                <p class="card-text">
+                    <small class="text-muted">
+                        <i class="bi bi-tag"></i> {{ donation.food_type }}<br>
+                        <i class="bi bi-box"></i> {{ donation.quantity }}<br>
+                        <i class="bi bi-calendar-event"></i> Expires: {{ donation.expiry_date }}<br>
+                        <i class="bi bi-geo-alt"></i> {{ donation.location }}
+                    </small>
+                </p>
+                <span class="badge bg-{{ 'success' if donation.status == 'available' else 'secondary' if donation.status == 'reserved' else 'primary' }}">
+                    {{ donation.status.title() }}
+                </span>
+                
+                {% if donation.requests %}
+                <div class="mt-3">
+                    <h6>Requests ({{ donation.requests|length }}):</h6>
+                    {% for req in donation.requests %}
+                    <div class="border-bottom pb-2 mb-2">
+                        <small>
+                            <strong>{{ req.receiver.username }}</strong><br>
+                            Quantity: {{ req.quantity_requested }}<br>
+                            Status: <span class="badge bg-{{ 'warning' if req.status == 'pending' else 'success' if req.status == 'approved' else 'danger' }}">{{ req.status }}</span>
+                        </small>
+                        {% if req.status == 'pending' %}
+                        <div class="mt-1">
+                            <form method="POST" action="{{ url_for('approve_request', id=req.id) }}" class="d-inline">
+                                <button class="btn btn-sm btn-success" type="submit">Approve</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('reject_request', id=req.id) }}" class="d-inline">
+                                <button class="btn btn-sm btn-danger" type="submit">Reject</button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('edit_donation', id=donation.id) }}" class="btn btn-sm btn-warning">
+                    <i class="bi bi-pencil"></i> Edit
+                </a>
+                <form method="POST" action="{{ url_for('delete_donation', id=donation.id) }}" class="d-inline">
+                    <button class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">
+                        <i class="bi bi-trash"></i> Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> You haven't posted any donations yet. 
+            <a href="{{ url_for('new_donation') }}" class="alert-link">Create your first donation</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Chat with {{ other_user.username }} - FoodConnect{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5>
+                    <i class="bi bi-person-circle"></i> Chat with {{ other_user.username }}
+                    <small>({{ other_user.role.title() }})</small>
+                </h5>
+            </div>
+            <div class="card-body" style="height: 500px; overflow-y: auto;" id="chat-messages">
+                {% for msg in messages %}
+                <div class="mb-3 {% if msg.sender_id == current_user.id %}text-end{% endif %}">
+                    <div class="d-inline-block p-2 rounded {% if msg.sender_id == current_user.id %}bg-success text-white{% else %}bg-light{% endif %}" style="max-width: 70%;">
+                        <small class="d-block fw-bold">
+                            {% if msg.sender_id == current_user.id %}You{% else %}{{ other_user.username }}{% endif %}
+                        </small>
+                        {{ msg.content }}
+                        <small class="d-block mt-1 {% if msg.sender_id == current_user.id %}text-white-50{% else %}text-muted{% endif %}">
+                            {{ msg.created_at.strftime('%H:%M') }}
+                        </small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="card-footer">
+                <form id="message-form" class="d-flex">
+                    <input type="hidden" id="recipient_id" value="{{ other_user.id }}">
+                    <input type="text" class="form-control me-2" id="message-content" placeholder="Type your message..." required>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-send"></i> Send
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a href="{{ url_for('messages') }}" class="btn btn-secondary mt-3">
+    <i class="bi bi-arrow-left"></i> Back to Messages
+</a>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const socket = io();
+const chatMessages = document.getElementById('chat-messages');
+
+socket.on('new_message', function(data) {
+    if (data.sender_id == {{ other_user.id }}) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'mb-3';
+        messageDiv.innerHTML = `
+            <div class="d-inline-block p-2 rounded bg-light" style="max-width: 70%;">
+                <small class="d-block fw-bold">{{ other_user.username }}</small>
+                ${data.content}
+                <small class="d-block mt-1 text-muted">${new Date().toLocaleTimeString()}</small>
+            </div>
+        `;
+        chatMessages.appendChild(messageDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+});
+
+document.getElementById('message-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const content = document.getElementById('message-content').value;
+    const recipientId = document.getElementById('recipient_id').value;
+    
+    const formData = new FormData();
+    formData.append('recipient_id', recipientId);
+    formData.append('content', content);
+    
+    const response = await fetch('{{ url_for("send_message") }}', {
+        method: 'POST',
+        body: formData
+    });
+    
+    if (response.ok) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'mb-3 text-end';
+        messageDiv.innerHTML = `
+            <div class="d-inline-block p-2 rounded bg-success text-white" style="max-width: 70%;">
+                <small class="d-block fw-bold">You</small>
+                ${content}
+                <small class="d-block mt-1 text-white-50">${new Date().toLocaleTimeString()}</small>
+            </div>
+        `;
+        chatMessages.appendChild(messageDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        
+        document.getElementById('message-content').value = '';
+    }
+});
+
+chatMessages.scrollTop = chatMessages.scrollHeight;
+</script>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Donation - FoodConnect{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="bi bi-pencil"></i> Edit Donation</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="food_name" class="form-label">Food Name *</label>
+                        <input type="text" class="form-control" id="food_name" name="food_name" value="{{ donation.food_name }}" required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="food_type" class="form-label">Food Type *</label>
+                            <select class="form-select" id="food_type" name="food_type" required>
+                                <option value="Vegetables" {% if donation.food_type == 'Vegetables' %}selected{% endif %}>Vegetables</option>
+                                <option value="Fruits" {% if donation.food_type == 'Fruits' %}selected{% endif %}>Fruits</option>
+                                <option value="Grains" {% if donation.food_type == 'Grains' %}selected{% endif %}>Grains</option>
+                                <option value="Dairy" {% if donation.food_type == 'Dairy' %}selected{% endif %}>Dairy</option>
+                                <option value="Meat" {% if donation.food_type == 'Meat' %}selected{% endif %}>Meat</option>
+                                <option value="Bakery" {% if donation.food_type == 'Bakery' %}selected{% endif %}>Bakery</option>
+                                <option value="Prepared Food" {% if donation.food_type == 'Prepared Food' %}selected{% endif %}>Prepared Food</option>
+                                <option value="Other" {% if donation.food_type == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="quantity" class="form-label">Quantity *</label>
+                            <input type="text" class="form-control" id="quantity" name="quantity" value="{{ donation.quantity }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="expiry_date" class="form-label">Expiry Date *</label>
+                            <input type="date" class="form-control" id="expiry_date" name="expiry_date" value="{{ donation.expiry_date }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="location" class="form-label">Pickup Location *</label>
+                            <input type="text" class="form-control" id="location" name="location" value="{{ donation.location }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3">{{ donation.description or '' }}</textarea>
+                    </div>
+                    
+                    {% if donation.image_path %}
+                    <div class="mb-3">
+                        <label class="form-label">Current Image</label>
+                        <div>
+                            <img src="{{ url_for('static', filename=donation.image_path) }}" class="img-thumbnail" style="max-height: 200px;">
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="image" class="form-label">Upload New Image (Optional)</label>
+                        <input type="file" class="form-control" id="image" name="image" accept="image/*">
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Update Donation
+                        </button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
