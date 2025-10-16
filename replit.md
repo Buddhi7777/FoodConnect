@@ -90,6 +90,9 @@ The application requires these environment variables to be set before startup:
 
 ### Demo Accounts
 - **Admin**: username: `admin`, password: `admin123`
+- **Donor**: username: `donor`, password: `donor123`
+- **Receiver**: username: `receiver`, password: `receiver123`
+- **Volunteer**: username: `volunteer`, password: `volunteer123`
 
 ### Workflow
 - **FoodConnect Server**: Runs on port 5000 using `python app.py`
